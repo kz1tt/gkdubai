@@ -1,0 +1,132 @@
+:root {
+  color-scheme: dark;
+
+  /* Editorial Winter Resort Typography */
+  --font-display: "Forum", Georgia, "Times New Roman", serif;
+  --font-body: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-outlier: var(--font-body);
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2.1rem;
+  --text-3xl: 2.75rem;
+  --text-display-s: clamp(2.1rem, 3.2vw + 0.6rem, 3.35rem);
+  --text-display: clamp(2.6rem, 4.8vw + 0.7rem, 4.9rem);
+  --text-section: clamp(2.2rem, 2.8vw + 0.8rem, 3.45rem);
+  --text-title: clamp(1.35rem, 1vw + 0.9rem, 1.8rem);
+  --text-lead: clamp(1.0625rem, 0.35vw + 0.96rem, 1.25rem);
+  --tracking-display: -0.02em;
+
+  /* Winter Twilight Palette — Deep December Slate, Frost Mist & Warm Log-Cabin Amber */
+  --color-paper: oklch(15.2% 0.024 242);
+  --color-paper-2: oklch(19.2% 0.028 240);
+  --color-paper-3: oklch(23.8% 0.031 238);
+  --color-surface: oklch(17.2% 0.026 241);
+
+  --color-ink: oklch(95.5% 0.01 230);
+  --color-ink-2: oklch(83.5% 0.015 232);
+  --color-muted: oklch(71.5% 0.018 232);
+
+  --color-rule: oklch(30% 0.026 238);
+  --color-rule-strong: oklch(42% 0.028 236);
+
+  /* Warm lantern amber glow from the cabin windows */
+  --color-accent: oklch(80% 0.095 76);
+  --color-accent-light: oklch(85.5% 0.085 78);
+  --color-accent-hover: oklch(87% 0.088 78);
+  --color-accent-soft: oklch(25% 0.042 74);
+  --color-accent-ink: oklch(14% 0.024 242);
+  --color-glass: oklch(20% 0.026 240 / 0.72);
+  --color-glass-hover: oklch(24% 0.028 238 / 0.88);
+  --color-highlight-warm: oklch(98% 0.02 82 / 0.34);
+  --color-sheen: oklch(99% 0.015 80 / 0.42);
+  --color-spotlight: oklch(83% 0.095 76 / 0.16);
+  --color-beam-glow: oklch(88% 0.11 76);
+  --color-beam-track: oklch(34% 0.028 238);
+
+  /* Subtle frost blue for seasonal highlights */
+  --color-frost: oklch(78% 0.036 230);
+  --color-frost-soft: oklch(24% 0.032 236);
+
+  --color-error: oklch(68% 0.155 24);
+  --color-error-soft: oklch(23% 0.055 24);
+  --color-success: oklch(72% 0.11 154);
+
+  --color-focus: oklch(82% 0.1 76);
+  --color-scrim-top: oklch(10% 0.024 244 / 0.72);
+  --color-scrim-mid: oklch(11% 0.024 244 / 0.44);
+  --color-scrim-mobile: oklch(11% 0.025 244 / 0.78);
+  --color-scrim-bottom: oklch(12% 0.026 244 / 0.94);
+  --color-backdrop: oklch(8% 0.022 244 / 0.82);
+  --color-shadow: oklch(6% 0.02 244 / 0.52);
+
+  /* Architectural Editorial Frames + Tactile Micro-Bevel Controls */
+  --radius-sharp: 0px;
+  --radius-sm: 4px;
+  --radius-btn: 6px;
+  --radius-card: 0px;
+  --radius-pill: 999px;
+  --shadow-card: none;
+  --shadow-drawer: -24px 0 64px var(--color-shadow);
+
+  /* Spacing & Layout */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+
+  --dur-micro: 150ms;
+  --dur-short: 280ms;
+  --dur-long: 600ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  --container: 1420px;
+  --gutter: 56px;
+  --gap-columns: 40px;
+  --banner-height: 78px;
+  --section-gap-s: 104px;
+  --section-gap: 136px;
+  --section-gap-l: 168px;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-snow: 25;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
+  --z-modal: 400;
+  --z-toast: 500;
+  --rule-hair: 1px;
+}
+
+@media (max-width: 68rem) {
+  :root {
+    --gutter: 28px;
+    --gap-columns: 28px;
+    --section-gap-s: 76px;
+    --section-gap: 96px;
+    --section-gap-l: 112px;
+  }
+}
+
+@media (max-width: 44rem) {
+  :root {
+    --gutter: 18px;
+    --gap-columns: 20px;
+    --banner-height: 64px;
+    --section-gap-s: 56px;
+    --section-gap: 72px;
+    --section-gap-l: 88px;
+  }
+}
