@@ -46,6 +46,8 @@
   --color-spotlight: oklch(83% 0.095 76 / 0.16);
   --color-beam-glow: oklch(88% 0.11 76);
   --color-beam-track: oklch(34% 0.028 238);
+  --color-hearth: oklch(78% 0.14 68 / 0.36);
+  --color-foil: oklch(94% 0.075 78 / 0.24);
 
   /* Subtle frost blue for seasonal highlights */
   --color-frost: oklch(78% 0.036 230);

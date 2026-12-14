@@ -66,6 +66,7 @@
     <section class="hero" aria-labelledby="hero-heading">
       <div class="hero-media">
         <img class="hero-photo" src="assets/winter.webp" alt="Бревенчатый гостевой дом № 2 зимой под Казанью" fetchpriority="high" width="2048" height="1152">
+        <div class="hero-hearth" aria-hidden="true"></div>
       </div>
       <div class="hero-scrim" aria-hidden="true"></div>
 
@@ -90,19 +91,14 @@
             </a>
           </div>
         </div>
-
-        <div class="hero-meta">
-          <span class="hero-meta-coord">55°57′N 49°17′E</span>
-          <span class="hero-meta-place">Высокогорский район, трасса М-7, 20 минут от Казани</span>
-        </div>
       </div>
     </section>
 
     <section class="band-deep" aria-labelledby="explore-heading">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <div>
-            <p class="coord-note">55°57′N 49°17′E, Высокогорский район, трасса М-7</p>
+            <p class="coord-note">Высокогорский район, трасса М-7</p>
             <h2 class="section-title" id="explore-heading">Отдых за городом в четырёх разделах</h2>
           </div>
           <p class="section-lead">В двадцати минутах от Казани начинаются заснеженные ели, берёзовый парк Чингисхан и срубы с русской баней. Переходите в нужный раздел комплекса.</p>
@@ -110,7 +106,7 @@
       </div>
 
       <div class="mosaic-grid">
-        <a href="houses.html" class="mosaic-tile">
+        <a href="houses.html" class="mosaic-tile reveal-photo">
           <img src="assets/two.webp" alt="Гостевой дом № 2 в зимнем лесу" loading="lazy">
           <div class="mosaic-scrim" aria-hidden="true"></div>
           <div class="mosaic-content">
@@ -121,7 +117,7 @@
           </div>
         </a>
 
-        <a href="venues.html" class="mosaic-tile">
+        <a href="venues.html" class="mosaic-tile reveal-photo">
           <img src="assets/hall.webp" alt="Панорамный банкетный зал до 120 гостей" loading="lazy">
           <div class="mosaic-scrim" aria-hidden="true"></div>
           <div class="mosaic-content">
@@ -132,7 +128,7 @@
           </div>
         </a>
 
-        <a href="venues.html#museum" class="mosaic-tile">
+        <a href="venues.html#museum" class="mosaic-tile reveal-photo">
           <img src="assets/cars.webp" alt="Коллекция ретроавтомобилей в автомузее" loading="lazy">
           <div class="mosaic-scrim" aria-hidden="true"></div>
           <div class="mosaic-content">
@@ -143,7 +139,7 @@
           </div>
         </a>
 
-        <a href="territory.html" class="mosaic-tile">
+        <a href="territory.html" class="mosaic-tile reveal-photo">
           <img src="assets/bridge.webp" alt="Подвесной мост в парке Чингисхан" loading="lazy">
           <div class="mosaic-scrim" aria-hidden="true"></div>
           <div class="mosaic-content">
@@ -158,7 +154,7 @@
 
     <section class="band-slate" aria-labelledby="home-tools-heading">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head reveal">
           <div>
             <p class="coord-note">Удобство после заезда</p>
             <h2 class="section-title" id="home-tools-heading">Персональный QR-гид в каждом доме</h2>
@@ -184,27 +180,27 @@
           </div>
         </div>
 
-        <div class="ratings-ledger">
+        <div class="ratings-ledger reveal">
           <a class="rating-col" href="https://yandex.ru/maps/-/CCUNRKD2-D" target="_blank" rel="noopener noreferrer">
             <div>
               <div class="rating-name">Яндекс Карты</div>
               <div class="hint-line">Более 90 отзывов</div>
             </div>
-            <span class="rating-num">4,4</span>
+            <span class="rating-num" data-target="4.4">4,4</span>
           </a>
           <a class="rating-col" href="https://go.2gis.com/mr2s1" target="_blank" rel="noopener noreferrer">
             <div>
               <div class="rating-name">2ГИС</div>
               <div class="hint-line">Более 40 отзывов</div>
             </div>
-            <span class="rating-num">4,2</span>
+            <span class="rating-num" data-target="4.2">4,2</span>
           </a>
           <a class="rating-col" href="https://www.tripadvisor.ru/Hotel_Review-g2619324-d2704778-Reviews-Hotel_Dubay-Vysokaya_Gora_Vysokogorsky_District_Republic_of_Tatarstan_Volga_District.html" target="_blank" rel="noopener noreferrer">
             <div>
               <div class="rating-name">TripAdvisor</div>
               <div class="hint-line">Более 8 отзывов</div>
             </div>
-            <span class="rating-num">4,5</span>
+            <span class="rating-num" data-target="4.5">4,5</span>
           </a>
         </div>
       </div>

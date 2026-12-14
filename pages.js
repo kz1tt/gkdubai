@@ -1,4 +1,4 @@
-/* Page-specific controllers for Complex Dubai */
+/* Page-specific controllers for Complex Dubai (houses, territory, guide showcase, locked dom pocket guide) */
 (() => {
   'use strict';
 
@@ -8,10 +8,54 @@
   const $ = sel => document.querySelector(sel);
   const $$ = sel => Array.from(document.querySelectorAll(sel));
   const page = document.body.dataset.page || 'home';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ── PAGE 2: HOUSES (Catalog, Filters, Calendar & Calculator) ─── */
+  function swapImage(imgEl, nextSrc, nextAlt) {
+    if (!imgEl) return;
+    if (imgEl.getAttribute('src') === nextSrc) {
+      if (nextAlt) imgEl.alt = nextAlt;
+      return;
+    }
+    if (reducedMotion) {
+      imgEl.src = nextSrc;
+      if (nextAlt) imgEl.alt = nextAlt;
+      return;
+    }
+    imgEl.classList.add('is-swapping');
+    setTimeout(() => {
+      imgEl.src = nextSrc;
+      if (nextAlt) imgEl.alt = nextAlt;
+      const done = () => imgEl.classList.remove('is-swapping');
+      if (imgEl.complete) requestAnimationFrame(done);
+      else imgEl.addEventListener('load', done, { once: true });
+      setTimeout(done, 320);
+    }, 130);
+  }
+
+  function animateRub(el, targetValue) {
+    if (!el) return;
+    const prev = Number(el.dataset.val || targetValue);
+    el.dataset.val = String(targetValue);
+    if (reducedMotion || prev === targetValue) {
+      el.textContent = S.fmtRub(targetValue);
+      return;
+    }
+    const start = performance.now();
+    const dur = 360;
+    const frame = now => {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const cur = Math.round(prev + (targetValue - prev) * eased);
+      el.textContent = S.fmtRub(cur);
+      if (p < 1) requestAnimationFrame(frame);
+      else el.textContent = S.fmtRub(targetValue);
+    };
+    requestAnimationFrame(frame);
+  }
+
+  /* ── PAGE: HOUSES (Catalog, Filters, Calendar & Calculator) ───── */
   if (page === 'houses') {
-    let data = S.loadData();
+    const data = S.loadData();
     const urlHouse = new URLSearchParams(window.location.search).get('house');
     const st = {
       minGuests: 0,
@@ -65,9 +109,7 @@
       const h = getH(st.activeId);
       if (st.photoIdx >= h.photos.length) st.photoIdx = 0;
       const pk = h.photos[st.photoIdx];
-      const img = $('#spread-img');
-      img.src = `assets/${pk}.webp`;
-      img.alt = S.MEDIA[pk] || h.name;
+      swapImage($('#spread-img'), `assets/${pk}.webp`, S.MEDIA[pk] || h.name);
       $('#spread-lightbox-btn').textContent = `Фото ${st.photoIdx + 1} из ${h.photos.length}`;
 
       $('#thumb-strip').innerHTML = h.photos.map((key, idx) => `
@@ -96,7 +138,7 @@
         ? `<strong>${S.fmtRub(h.weekdayPrice)}</strong>в сутки`
         : `<strong>${S.fmtRub(h.weekdayPrice)} / ${S.fmtRub(h.weekendPrice)}</strong>будни / пт-сб`;
 
-      $('#panel-guide-link').href = `guide.html?house=${h.id}`;
+      $('#panel-guide-link').href = `dom.html?house=${h.id}`;
 
       renderCalendar(h);
       renderBanya(h);
@@ -168,7 +210,7 @@
         wa = `Здравствуйте! Хочу забронировать ${h.name} с ${S.fmtShortDate(st.checkIn)} по ${S.fmtShortDate(st.checkOut)} (${S.pluralNights(nights)})${banyaCost ? ' + баня 3 часа' : ''}. Расчёт на сайте: ${S.fmtRub(total)}.`;
       }
       $('#calc-breakdown').textContent = breakdown;
-      $('#calc-total').textContent = S.fmtRub(total);
+      animateRub($('#calc-total'), total);
       $('#wa-book-btn').href = `https://wa.me/79600485466?text=${encodeURIComponent(wa)}`;
     }
 
@@ -226,14 +268,12 @@
     render();
   }
 
-  /* ── PAGE 4: TERRITORY (Interactive Atlas) ──────────────────── */
+  /* ── PAGE: TERRITORY (Interactive Crossfading Atlas) ──────────── */
   if (page === 'territory') {
     const items = $$('#atlas-list .atlas-item');
     function activate(item) {
       items.forEach(el => el.classList.toggle('is-active', el === item));
-      const img = $('#atlas-img');
-      img.src = `assets/${item.dataset.atlasPhoto}.webp`;
-      img.alt = item.dataset.atlasCaption;
+      swapImage($('#atlas-img'), `assets/${item.dataset.atlasPhoto}.webp`, item.dataset.atlasCaption);
       $('#atlas-caption').textContent = item.dataset.atlasCaption;
     }
     items.forEach(item => {
@@ -242,24 +282,21 @@
     });
   }
 
-  /* ── PAGE 5: DEDICATED QR GUEST GUIDE (guide.html?house=2) ──── */
+  /* ── PAGE: QR GUIDE SHOWCASE (guide.html — previews all 5 plaques) ── */
   if (page === 'guide') {
     const data = S.loadData();
     const qHouse = new URLSearchParams(window.location.search).get('house');
     let activeId = (qHouse && data.houses.some(h => h.id === qHouse)) ? qHouse : '2';
 
-    function shareUrl(id) {
+    function domUrl(id) {
       try {
-        const u = new URL(window.location.href);
-        u.search = `?house=${id}`;
-        u.hash = '';
-        return u.toString();
+        return new URL(`dom.html?house=${id}`, window.location.href).toString();
       } catch {
-        return `https://gkdubai.ru/guide.html?house=${id}`;
+        return `https://gkdubai.ru/dom.html?house=${id}`;
       }
     }
 
-    function renderGuide() {
+    function renderGuideShowcase() {
       $('#guide-house-tabs').innerHTML = data.houses.map(h => `
         <button type="button" class="house-index-btn" role="tab" aria-selected="${h.id === activeId}" data-guide-house="${h.id}">
           <small>${h.num}</small>${h.name}
@@ -268,33 +305,177 @@
 
       const h = data.houses.find(x => x.id === activeId) || data.houses[0];
       const cap = h.bedsMain + h.bedsExtra;
-      const banyaMsg = encodeURIComponent(`Здравствуйте! Мы отдыхаем в ${h.name}, хотим заказать баню на 3 часа.`);
-
-      $('#guide-welcome').textContent = `Добро пожаловать в ${h.name}`;
-      $('#guide-checkin').textContent = data.checkInOut;
-      $('#guide-wifi-name').textContent = h.wifiName;
-      $('#guide-wifi-pass').textContent = data.wifiPass;
-      $('#guide-wifi-copy').dataset.copyText = data.wifiPass;
-      $('#guide-capacity').textContent = `Вместимость дома: до ${cap} спальных мест, за столом до ${h.tableSeats} человек. Возле дома есть мангальная зона и бесплатная парковка.`;
-      $('#guide-banya-text').textContent = h.banyaIncluded
-        ? 'Русская баня включена в проживание. Согласуйте время растопки с администратором.'
-        : `Русская баня на 3 часа стоит ${S.fmtRub(h.banyaPrice)}. Предупредите администратора за 2 часа до растопки.`;
-      $('#guide-wa-btn').href = `https://wa.me/79600485466?text=${banyaMsg}`;
+      const targetUrl = domUrl(h.id);
 
       $('#qr-plaque-title').textContent = h.name;
       if (window.DubaiQR) {
-        $('#qr-box').innerHTML = window.DubaiQR.toSVG(shareUrl(h.id), `QR-код гида для ${h.name}`);
+        $('#qr-box').innerHTML = window.DubaiQR.toSVG(targetUrl, `QR-код персонального гида для ${h.name}`);
       }
+
+      $('#guide-open-dom').href = `dom.html?house=${h.id}`;
+      $('#guide-open-label').textContent = `Открыть гид гостя: ${h.name}`;
+      $('#guide-url-preview').textContent = `Персональная ссылка QR-кода: ${targetUrl}`;
+
+      $('#guide-welcome').textContent = `Персональный гид: ${h.name}`;
+      $('#guide-checkin').textContent = data.checkInOut;
+      $('#guide-wifi-name').textContent = h.wifiName;
+      $('#guide-wifi-pass').textContent = data.wifiPass;
+      $('#guide-capacity').textContent = `Внутри карточки указаны параметры именно этого сруба: до ${cap} спальных мест, стол на ${h.tableSeats} человек, оснащение и парковка.`;
+      $('#guide-banya-text').textContent = h.banyaIncluded
+        ? 'Русская баня уже включена в проживание: гость может прямо в гиде выбрать удобное время растопки и отправить заявку администратору.'
+        : `Гость может в один клик добавить русскую баню на 3 часа (${S.fmtRub(h.banyaPrice)}), дрова или экскурсию, выбрать время и отправить готовую заявку в WhatsApp.`;
     }
 
     document.addEventListener('click', e => {
       const btn = e.target.closest('[data-guide-house]');
       if (!btn) return;
       activeId = btn.dataset.guideHouse;
-      try { window.history.replaceState(null, '', `?house=${activeId}`); } catch {}
-      renderGuide();
+      renderGuideShowcase();
     });
 
-    renderGuide();
+    renderGuideShowcase();
+  }
+
+  /* ── PAGE: LOCKED PERSONAL HOUSE GUIDE (dom.html?house=2) ─────── */
+  if (page === 'dom') {
+    const data = S.loadData();
+    const qHouse = new URLSearchParams(window.location.search).get('house');
+    const h = data.houses.find(x => x.id === qHouse) || data.houses[0];
+    const cap = h.bedsMain + h.bedsExtra;
+
+    document.title = `${h.name}: гид гостя комплекса Дубай`;
+    $('#dom-top-badge').textContent = h.name;
+    $('#dom-title').textContent = h.name;
+    $('#dom-hero-img').src = `assets/${h.photos[0]}.webp`;
+    $('#dom-hero-img').alt = `${h.name} в комплексе Дубай`;
+    $('#dom-greeting').textContent = `Добро пожаловать! Здесь собрано всё для комфортного отдыха именно в ${h.name}: Wi-Fi в одно касание, заказ бани и дров ко времени, ворота на М-7 и прямые номера служб.`;
+
+    $('#dom-wifi-name').textContent = h.wifiName;
+    $('#dom-wifi-pass').textContent = data.wifiPass;
+    $('#dom-wifi-copy').dataset.copyText = data.wifiPass;
+    $('#dom-checkin-line').textContent = data.checkInOut;
+    $('#dom-parking-text').textContent = `Возле ${h.name} предусмотрена бесплатная парковка и отдельная мангальная зона. ${h.desc}`;
+    $('#dom-host-wa').href = `https://wa.me/79600485466?text=${encodeURIComponent(`Здравствуйте! Мы отдыхаем в ${h.name} в комплексе Дубай.`)}`;
+    $('#dom-capacity-text').textContent = `Спальных мест: до ${cap} (${h.bedsMain} основных и ${h.bedsExtra} дополнительных). За общим столом помещается до ${h.tableSeats} человек.`;
+    $('#dom-amenities-list').innerHTML = h.amenities.map(a => `<li>${a}</li>`).join('');
+    $('#dom-banya-rules').textContent = h.banyaIncluded
+      ? 'Русская баня включена в стоимость проживания. Предупредите администратора за 2 часа, чтобы парная была горячей ровно к вашему времени.'
+      : `Русская баня на 3 часа стоит ${S.fmtRub(h.banyaPrice)}. Лучше предупредить администратора за 2 часа до желаемого времени растопки.`;
+
+    // House-specific upsell services (izba-v-lesu interactive basket pattern)
+    const services = [
+      h.banyaIncluded
+        ? { id: 'banya', name: 'Растопка русской бани ко времени', desc: 'Баня включена в проживание. Укажите удобный час, подготовим парную заранее.', price: 0, priceLabel: 'Включено' }
+        : { id: 'banya', name: 'Русская баня на 3 часа', desc: 'Жаркая дровяная парная для вашей компании. Подготовим к выбранному времени.', price: h.banyaPrice, priceLabel: S.fmtRub(h.banyaPrice) },
+      { id: 'wood', name: 'Дрова, уголь и розжиг для мангала', desc: 'Дополнительный комплект для вечернего шашлыка у вашего дома.', price: null, priceLabel: 'По запросу' },
+      { id: 'broom', name: 'Веники и травы для парной', desc: 'Берёзовые или дубовые веники к сеансу бани.', price: null, priceLabel: 'По запросу' },
+      { id: 'museum', name: 'Экскурсия в Автомузей «Дубай»', desc: 'Коллекция ретроавтомобилей, болиды KazanRing и детский симулятор гонок.', price: null, priceLabel: 'По записи' },
+      { id: 'late', name: 'Продление выезда после 12:00', desc: 'Дополнительные часы в доме, если после вас нет заезда.', price: null, priceLabel: 'По согласованию' }
+    ];
+
+    const selectedIds = new Set();
+    let orderTime = '19:00';
+
+    function pluralServices(n) {
+      if (n === 1) return '1 позиция';
+      if (n >= 2 && n <= 4) return `${n} позиции`;
+      return `${n} позиций`;
+    }
+
+    function renderServices() {
+      $('#dom-service-list').innerHTML = services.map(svc => {
+        const added = selectedIds.has(svc.id);
+        return `
+          <div class="dom-service-card${added ? ' is-added' : ''}">
+            <div class="dom-service-info">
+              <div class="dom-service-top">
+                <strong>${svc.name}</strong>
+                <span class="dom-service-price">${svc.priceLabel}</span>
+              </div>
+              <p class="hint-line">${svc.desc}</p>
+            </div>
+            <button type="button" class="dom-add-btn" data-toggle-svc="${svc.id}" aria-pressed="${added}">
+              <svg class="icon" aria-hidden="true"><use href="#${added ? 'i-check' : 'i-plus'}"/></svg>
+              <span>${added ? 'Добавлено' : 'Выбрать'}</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const chosen = services.filter(s => selectedIds.has(s.id));
+      const bar = $('#dom-order-bar');
+      if (chosen.length === 0) {
+        bar.hidden = true;
+        document.body.classList.remove('has-order-bar');
+      } else {
+        bar.hidden = false;
+        document.body.classList.add('has-order-bar');
+        $('#dom-order-count').textContent = pluralServices(chosen.length);
+        const sum = chosen.reduce((acc, s) => acc + (s.price || 0), 0);
+        const hasReq = chosen.some(s => s.price === null);
+        $('#dom-order-sum').textContent = sum > 0
+          ? (hasReq ? `${S.fmtRub(sum)} + по запросу` : S.fmtRub(sum))
+          : 'Уточнение времени и деталей';
+      }
+      renderOrderSheet();
+    }
+
+    function renderOrderSheet() {
+      const chosen = services.filter(s => selectedIds.has(s.id));
+      $('#dom-order-items').innerHTML = chosen.map(s => `
+        <li>
+          <div>
+            <strong>${s.name}</strong>
+            <span class="hint-line">${s.priceLabel}</span>
+          </div>
+          <button type="button" class="cal-nav-btn" data-remove-svc="${s.id}" aria-label="Убрать ${s.name}">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+          </button>
+        </li>
+      `).join('');
+
+      const listText = chosen.map(s => s.name).join(', ');
+      const msg = `Здравствуйте! Мы сейчас отдыхаем в ${h.name} (комплекс Дубай). Хотим заказать: ${listText}. Удобное время: ${orderTime}.`;
+      $('#dom-order-send').href = `https://wa.me/79600485466?text=${encodeURIComponent(msg)}`;
+    }
+
+    document.addEventListener('click', e => {
+      const tBtn = e.target.closest('[data-toggle-svc]');
+      if (tBtn) {
+        const id = tBtn.dataset.toggleSvc;
+        if (selectedIds.has(id)) selectedIds.delete(id); else selectedIds.add(id);
+        renderServices();
+        return;
+      }
+
+      const rBtn = e.target.closest('[data-remove-svc]');
+      if (rBtn) {
+        selectedIds.delete(rBtn.dataset.removeSvc);
+        renderServices();
+        if (selectedIds.size === 0) $('#dom-order-sheet').close();
+        return;
+      }
+
+      const pBtn = e.target.closest('[data-time-val]');
+      if (pBtn) {
+        orderTime = pBtn.dataset.timeVal;
+        $('#dom-order-time').value = orderTime;
+        $$('[data-time-val]').forEach(b => b.setAttribute('aria-pressed', String(b === pBtn)));
+        renderOrderSheet();
+      }
+    });
+
+    $('#dom-open-order').addEventListener('click', () => {
+      renderOrderSheet();
+      $('#dom-order-sheet').showModal();
+    });
+
+    $('#dom-order-time').addEventListener('change', e => {
+      orderTime = e.target.value || '19:00';
+      $$('[data-time-val]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.timeVal === orderTime)));
+      renderOrderSheet();
+    });
+
+    renderServices();
   }
 })();

@@ -217,7 +217,16 @@ window.DubaiSite = (() => {
 
     let w = 0, h = 0, dpr = 1;
     const flakes = [];
-    const COUNT = window.innerWidth < 700 ? 38 : 68;
+    const COUNT = window.innerWidth < 700 ? 40 : 72;
+    let windTarget = 0;
+    let windCurrent = 0;
+
+    window.addEventListener('pointermove', e => {
+      if (w > 0) {
+        windTarget = ((e.clientX / w) - 0.5) * 1.15;
+      }
+    }, { passive: true });
+    window.addEventListener('pointerleave', () => { windTarget = 0; }, { passive: true });
 
     function resize() {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -238,6 +247,7 @@ window.DubaiSite = (() => {
         r: 0.9 + depth * 2.1,
         vy: 0.28 + depth * 0.72,
         vx: -0.15 + Math.random() * 0.3,
+        depth,
         phase: Math.random() * Math.PI * 2,
         alpha: 0.16 + depth * 0.44
       });
@@ -247,10 +257,11 @@ window.DubaiSite = (() => {
     function tick() {
       if (enabled && !document.hidden) {
         t += 0.008;
+        windCurrent += (windTarget - windCurrent) * 0.035;
         ctx.clearRect(0, 0, w, h);
         for (const f of flakes) {
           f.y += f.vy;
-          f.x += f.vx + Math.sin(t + f.phase) * 0.25;
+          f.x += f.vx + windCurrent * (0.45 + f.depth * 0.95) + Math.sin(t + f.phase) * 0.25;
           if (f.y > h + 6) { f.y = -6; f.x = Math.random() * w; }
           if (f.x > w + 6) f.x = -6;
           if (f.x < -6) f.x = w + 6;
@@ -286,16 +297,116 @@ window.DubaiSite = (() => {
     window.addEventListener('resize', onScroll, { passive: true });
     onScroll();
 
-    // Pointer-tracking tactile spotlight for outline buttons & interactive cards
+    // Pointer-tracking tactile spotlight + magnetic primary CTAs + 3D QR plaque tilt + scroll reveals
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+
     if (!reducedMotion) {
       document.addEventListener('pointermove', e => {
-        const el = e.target.closest('.btn-outline, .mosaic-tile, .banya-box, .rating-col');
-        if (!el) return;
-        const r = el.getBoundingClientRect();
-        el.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);
-        el.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`);
+        const el = e.target.closest('.btn-outline, .mosaic-tile, .banya-box, .rating-col, .dom-service-card');
+        if (el) {
+          const r = el.getBoundingClientRect();
+          el.style.setProperty('--mx', `${Math.round(e.clientX - r.left)}px`);
+          el.style.setProperty('--my', `${Math.round(e.clientY - r.top)}px`);
+        }
       }, { passive: true });
+
+      // Subtle Hero scroll parallax
+      const heroPhoto = document.querySelector('.hero-photo');
+      if (heroPhoto) {
+        let ticking = false;
+        window.addEventListener('scroll', () => {
+          if (ticking) return;
+          ticking = true;
+          requestAnimationFrame(() => {
+            const y = Math.min(window.scrollY, window.innerHeight);
+            heroPhoto.style.setProperty('--hero-y', `${Math.round(y * 0.16)}px`);
+            ticking = false;
+          });
+        }, { passive: true });
+      }
+
+      // Magnetic hover on flagship shine buttons (desktop fine pointers only)
+      if (finePointer) {
+        document.querySelectorAll('.btn-shine').forEach(btn => {
+          btn.addEventListener('pointermove', e => {
+            const r = btn.getBoundingClientRect();
+            const dx = ((e.clientX - r.left) / r.width - 0.5) * 9;
+            const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
+            btn.style.setProperty('--mag-x', `${dx.toFixed(1)}px`);
+            btn.style.setProperty('--mag-y', `${dy.toFixed(1)}px`);
+          });
+          btn.addEventListener('pointerleave', () => {
+            btn.style.setProperty('--mag-x', '0px');
+            btn.style.setProperty('--mag-y', '0px');
+          });
+        });
+
+        // 3D metallic-foil tilt for QR table plaque
+        const plaque = document.getElementById('qr-plaque');
+        if (plaque) {
+          plaque.addEventListener('pointermove', e => {
+            const r = plaque.getBoundingClientRect();
+            const px = (e.clientX - r.left) / r.width;
+            const py = (e.clientY - r.top) / r.height;
+            const rx = (0.5 - py) * 11;
+            const ry = (px - 0.5) * 13;
+            plaque.style.setProperty('--tilt-x', `${rx.toFixed(2)}deg`);
+            plaque.style.setProperty('--tilt-y', `${ry.toFixed(2)}deg`);
+            plaque.style.setProperty('--fx', `${(px * 100).toFixed(1)}%`);
+            plaque.style.setProperty('--fy', `${(py * 100).toFixed(1)}%`);
+            plaque.classList.add('is-tilting');
+          });
+          plaque.addEventListener('pointerleave', () => {
+            plaque.style.setProperty('--tilt-x', '0deg');
+            plaque.style.setProperty('--tilt-y', '0deg');
+            plaque.classList.remove('is-tilting');
+          });
+        }
+      }
+
+      // Scroll-triggered curtain reveals & rating counters
+      const revealNodes = Array.from(document.querySelectorAll('.reveal, .reveal-photo'));
+      if (revealNodes.length && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('js-anim');
+        const io = new IntersectionObserver(entries => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-in');
+              io.unobserve(entry.target);
+            }
+          }
+        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+        revealNodes.forEach(n => io.observe(n));
+      } else {
+        revealNodes.forEach(n => n.classList.add('is-in'));
+      }
+
+      // Animated decimal rating counters (4,4 / 4,2 / 4,5)
+      const ratingNodes = Array.from(document.querySelectorAll('.rating-num[data-target]'));
+      if (ratingNodes.length && 'IntersectionObserver' in window) {
+        const rio = new IntersectionObserver(entries => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            const el = entry.target;
+            rio.unobserve(el);
+            const target = parseFloat(el.dataset.target);
+            if (!Number.isFinite(target)) continue;
+            const start = performance.now();
+            const dur = 820;
+            const step = now => {
+              const p = Math.min(1, (now - start) / dur);
+              const eased = 1 - Math.pow(1 - p, 3);
+              el.textContent = (target * eased).toFixed(1).replace('.', ',');
+              if (p < 1) requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+          }
+        }, { threshold: 0.4 });
+        ratingNodes.forEach(n => rio.observe(n));
+      }
+    } else {
+      document.querySelectorAll('.reveal, .reveal-photo').forEach(n => n.classList.add('is-in'));
     }
 
     // Menu preview swap
